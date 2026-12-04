@@ -1,0 +1,9 @@
+#!/bin/sh
+PREFS=/var/mobile/Library/Preferences/com.gavin.swapfix.plist
+chown mobile:mobile "$PREFS" 2>/dev/null || true
+chmod 600 "$PREFS" 2>/dev/null || true
+killall -9 cfprefsd >/dev/null 2>&1 || true
+launchctl bootout system/com.gavin.swapfixd >/dev/null 2>&1 || true
+launchctl bootstrap system /var/jb/Library/LaunchDaemons/com.gavin.swapfixd.plist >/dev/null 2>&1 || true
+killall -9 Preferences >/dev/null 2>&1 || true
+exit 0

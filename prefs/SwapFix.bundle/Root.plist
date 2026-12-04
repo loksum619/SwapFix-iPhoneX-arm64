@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>控制 swap 容量和 iPad 式整 App 換出（iPhone10,6 / 20H392 實測驗證版）。容量越大後台越能扛，縮容需重啟手機。</string>
+			<key>label</key>
+			<string>虛擬記憶體</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkCell</string>
+			<key>detail</key>
+			<string>SwapFixCapacityPicker</string>
+			<key>label</key>
+			<string>swap 容量</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>get</key>
+			<string>swapAllValue:</string>
+			<key>key</key>
+			<string>swap_all_apps</string>
+			<key>label</key>
+			<string>iPad 式整 App 換出</string>
+			<key>set</key>
+			<string>setSwapAllValue:specifier:</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>勾選後，App 在後台的 Jetsam 檔位會抬到 95；記憶體緊張時系統優先清理未勾選的 App。</string>
+			<key>label</key>
+			<string>後台保護</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkCell</string>
+			<key>detail</key>
+			<string>SwapFixAppPicker</string>
+			<key>label</key>
+			<string>選擇保護 App</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>SwapFix</string>
+</dict>
+</plist>

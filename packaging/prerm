@@ -1,0 +1,3 @@
+#!/bin/sh
+launchctl bootout system/com.gavin.swapfixd >/dev/null 2>&1 || true
+exit 0

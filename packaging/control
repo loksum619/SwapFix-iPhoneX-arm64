@@ -1,0 +1,9 @@
+Package: com.gavin.swapfix
+Name: SwapFix (iPhone X 16.7.16 arm64)
+Version: 0.6.4-arm64.1
+Architecture: iphoneos-arm64e
+Section: Tweaks
+Depends: firmware (>= 16.0), preferenceloader
+Maintainer: gavin / ported for iPhone10,6 20H392
+Author: gavin
+Description: SwapFix arm64 build for iPhone10,6 / iOS 16.7.16 (20H392) RootHide. Expands swapfile limit + enables iPad-style freezer + Jetsam band 95 app protection.
