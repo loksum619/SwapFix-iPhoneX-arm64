@@ -58,6 +58,7 @@ typedef int (*kwrite32_fn)(uint64_t addr, uint32_t val);
 typedef int (*kwrite64_fn)(uint64_t addr, uint64_t val);
 
 static volatile sig_atomic_t gRunning = 1;
+static BOOL gQuietLog = NO;
 static NSString *gJbroot = nil;
 static NSString *gPrefsPath = nil;
 static NSString *gDirectPrefsPath = @"/var/mobile/Library/Preferences/com.gavin.swapfix.plist";
@@ -90,6 +91,12 @@ static void logmsg(NSString *fmt, ...) {
         NSFileManager *fm = [NSFileManager defaultManager];
         NSString *dir = [gLogPath stringByDeletingLastPathComponent];
         [fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+        NSDictionary *attrs = [fm attributesOfItemAtPath:gLogPath error:nil];
+        if (attrs && [attrs[NSFileSize] unsignedLongLongValue] > (256ULL * 1024ULL)) {
+            NSString *oldPath = [gLogPath stringByAppendingString:@".old"];
+            [fm removeItemAtPath:oldPath error:nil];
+            [fm moveItemAtPath:gLogPath toPath:oldPath error:nil];
+        }
         if (![fm fileExistsAtPath:gLogPath]) {
             [line writeToFile:gLogPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
         } else {
@@ -388,7 +395,9 @@ static void protect_pass(NSSet<NSString *> *protectedBids, NSMutableDictionary<N
             if (curPrio != 95) {
                 sf_memstatus_props_t props = { .priority = 95, .user_data = 0 };
                 int rc = memorystatus_control(SF_MEMSTATUS_CMD_SET_PRIORITY_PROPERTIES, pid, 0, &props, sizeof(props));
-                logmsg(@"protect pid=%d %d->95 %@ rc=%d", pid, curPrio, bid, rc);
+                if (!gQuietLog || rc != 0) {
+                    logmsg(@"protect pid=%d %d->95 %@ rc=%d", pid, curPrio, bid, rc);
+                }
             }
         } else {
             // Restore previously protected apps (band 95) back to 20 once unchecked
@@ -406,6 +415,24 @@ static void protect_pass(NSSet<NSString *> *protectedBids, NSMutableDictionary<N
         }
     }
     free(buf);
+}
+
+static void write_status(NSString *hw, NSString *osver, double swapGB, BOOL swapAll, NSUInteger protectedCount) {
+    if (!gStatusPath.length) return;
+    NSString *dir = [gStatusPath stringByDeletingLastPathComponent];
+    [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+    NSDictionary *status = @{
+        @"device": hw ?: @"",
+        @"osversion": osver ?: @"",
+        @"swap_gb": @(swapGB),
+        @"swap_all_apps": @(swapAll),
+        @"protected_count": @(protectedCount),
+        @"updated": @([[NSDate date] timeIntervalSince1970]),
+    };
+    NSData *jsonData = [NSJSONSerialization dataWithJSONObject:status options:0 error:nil];
+    if (jsonData) {
+        [jsonData writeToFile:gStatusPath atomically:YES];
+    }
 }
 
 int main(int argc, const char *argv[]) {
@@ -434,6 +461,8 @@ int main(int argc, const char *argv[]) {
         NSDictionary *prefs = load_prefs(&lastMtime);
         double swapGB = prefs[@"swap_gb"] ? [prefs[@"swap_gb"] doubleValue] : 2.0;
         BOOL swapAll = prefs[@"swap_all_apps"] ? [prefs[@"swap_all_apps"] boolValue] : YES;
+        gQuietLog = prefs[@"quiet_log"] ? [prefs[@"quiet_log"] boolValue] : NO;
+        double lastClearReq = [prefs[@"clear_log_req"] doubleValue];
         NSArray *protectArr = [prefs[@"protect_bids"] isKindOfClass:[NSArray class]] ? prefs[@"protect_bids"] : @[];
         NSSet<NSString *> *protectedBids = [NSSet setWithArray:protectArr];
 
@@ -442,20 +471,10 @@ int main(int argc, const char *argv[]) {
             return 2;
         }
 
-        NSDictionary *status = @{
-            @"device": hw ?: @"",
-            @"osversion": osver ?: @"",
-            @"swap_gb": @(swapGB),
-            @"swap_all_apps": @(swapAll),
-            @"protected_count": @(protectedBids.count),
-            @"updated": @([[NSDate date] timeIntervalSince1970]),
-        };
-        NSData *jsonData = [NSJSONSerialization dataWithJSONObject:status options:0 error:nil];
-        if (jsonData) {
-            [jsonData writeToFile:gStatusPath atomically:YES];
-        }
+        write_status(hw, osver, swapGB, swapAll, protectedBids.count);
 
         NSMutableDictionary<NSNumber *, NSString *> *pidCache = [NSMutableDictionary dictionary];
+        int tick = 0;
 
         while (gRunning) {
             @autoreleasepool {
@@ -465,6 +484,15 @@ int main(int argc, const char *argv[]) {
                     lastMtime = curMtime;
                     double newGB = newPrefs[@"swap_gb"] ? [newPrefs[@"swap_gb"] doubleValue] : 2.0;
                     BOOL newAll = newPrefs[@"swap_all_apps"] ? [newPrefs[@"swap_all_apps"] boolValue] : YES;
+                    gQuietLog = newPrefs[@"quiet_log"] ? [newPrefs[@"quiet_log"] boolValue] : NO;
+                    double clearReq = [newPrefs[@"clear_log_req"] doubleValue];
+                    if (clearReq > lastClearReq) {
+                        lastClearReq = clearReq;
+                        NSFileManager *fm = [NSFileManager defaultManager];
+                        [fm removeItemAtPath:[gLogPath stringByAppendingString:@".old"] error:nil];
+                        [[NSData data] writeToFile:gLogPath atomically:NO];
+                        logmsg(@"log cleared by user");
+                    }
                     NSArray *arr = [newPrefs[@"protect_bids"] isKindOfClass:[NSArray class]] ? newPrefs[@"protect_bids"] : @[];
                     protectedBids = [NSSet setWithArray:arr];
                     if (newGB != swapGB || newAll != swapAll) {
@@ -472,10 +500,16 @@ int main(int argc, const char *argv[]) {
                         swapAll = newAll;
                         apply_kernel(swapGB, swapAll);
                     }
+                    write_status(hw, osver, swapGB, swapAll, protectedBids.count);
                 }
 
                 if (protectedBids.count > 0) {
                     protect_pass(protectedBids, pidCache);
+                }
+
+                if (++tick >= 5) {
+                    tick = 0;
+                    write_status(hw, osver, swapGB, swapAll, protectedBids.count);
                 }
             }
             sleep(3);

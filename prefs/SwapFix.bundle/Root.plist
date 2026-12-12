@@ -8,7 +8,39 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>控制 swap 容量和 iPad 式整 App 換出（iPhone10,6 / 20H392 實測驗證版）。容量越大後台越能扛，縮容需重啟手機。</string>
+			<string>顯示目前 SwapFix 常駐狀態與系統即時 Swap 用量（iPhone10,6 / 20H392）。</string>
+			<key>label</key>
+			<string>即時狀態</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>daemonStatusValue:</string>
+			<key>label</key>
+			<string>運行狀態</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>swapUsageValue:</string>
+			<key>label</key>
+			<string>Swap 即時用量</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>refreshStatus:</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>重新整理狀態</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>控制 swap 容量與 iPad 式整 App 換出。容量越大後台越能扛，縮容需重啟手機。</string>
 			<key>label</key>
 			<string>虛擬記憶體</string>
 		</dict>
@@ -17,6 +49,8 @@
 			<string>PSLinkCell</string>
 			<key>detail</key>
 			<string>SwapFixCapacityPicker</string>
+			<key>get</key>
+			<string>capacitySummaryValue:</string>
 			<key>label</key>
 			<string>swap 容量</string>
 		</dict>
@@ -38,7 +72,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>勾選後，App 在後台的 Jetsam 檔位會抬到 95；記憶體緊張時系統優先清理未勾選的 App。</string>
+			<string>勾選後，App 在後台的 Jetsam 檔位會抬到 95；建議只保留 5–10 個核心 App，其餘交給 Swap 自動凍結。</string>
 			<key>label</key>
 			<string>後台保護</string>
 		</dict>
@@ -47,8 +81,64 @@
 			<string>PSLinkCell</string>
 			<key>detail</key>
 			<string>SwapFixAppPicker</string>
+			<key>get</key>
+			<string>protectedCountValue:</string>
 			<key>label</key>
 			<string>選擇保護 App</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>clearProtectedApps:</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>清空保護名單</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>開啟「靜默日誌」後只記錄啟動與異常；常駐日誌超過 256 KB 也會自動輪轉保留最新紀錄。</string>
+			<key>label</key>
+			<string>日誌與維護</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>get</key>
+			<string>quietLogValue:</string>
+			<key>key</key>
+			<string>quiet_log</string>
+			<key>label</key>
+			<string>靜默日誌（不記錄每次保護）</string>
+			<key>set</key>
+			<string>setQuietLogValue:specifier:</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>logSizeValue:</string>
+			<key>label</key>
+			<string>日誌檔案大小</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>clearLogs:</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>清空日誌</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerAlignment</key>
+			<integer>1</integer>
+			<key>footerText</key>
+			<string>By loksum619</string>
 		</dict>
 	</array>
 	<key>title</key>

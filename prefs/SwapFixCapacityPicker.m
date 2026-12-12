@@ -1,11 +1,10 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <math.h>
+#import "SwapFixCommon.h"
 
 @interface PSViewController : UIViewController
 @end
-
-static NSString *const kSwapFixCapPrefsPath = @"/var/mobile/Library/Preferences/com.gavin.swapfix.plist";
 
 @interface SwapFixCapacityPicker : PSViewController <UITableViewDelegate, UITableViewDataSource>
 @property (nonatomic, strong) UITableView *tableView;
@@ -23,10 +22,11 @@ static NSString *const kSwapFixCapPrefsPath = @"/var/mobile/Library/Preferences/
         @{@"label": @"640 MB（預設）", @"gb": @0.625},
         @{@"label": @"1 GB", @"gb": @1.0},
         @{@"label": @"2 GB（推薦 iPhone X）", @"gb": @2.0},
+        @{@"label": @"3 GB", @"gb": @3.0},
         @{@"label": @"4 GB", @"gb": @4.0},
     ];
 
-    NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:kSwapFixCapPrefsPath];
+    NSDictionary *prefs = SFReadPrefs();
     self.selectedGB = prefs[@"swap_gb"] ? [prefs[@"swap_gb"] doubleValue] : 2.0;
 
     self.tableView = [[UITableView alloc] initWithFrame:self.view.bounds style:UITableViewStyleInsetGrouped];
@@ -58,16 +58,23 @@ static NSString *const kSwapFixCapPrefsPath = @"/var/mobile/Library/Preferences/
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     NSDictionary *item = self.options[(NSUInteger)indexPath.row];
-    self.selectedGB = [item[@"gb"] doubleValue];
+    double prevGB = self.selectedGB;
+    double newGB = [item[@"gb"] doubleValue];
+    self.selectedGB = newGB;
 
-    NSDictionary *old = [NSDictionary dictionaryWithContentsOfFile:kSwapFixCapPrefsPath];
-    NSMutableDictionary *d = old ? [old mutableCopy] : [NSMutableDictionary dictionary];
+    NSMutableDictionary *d = SFReadPrefs();
     d[@"swap_gb"] = @(self.selectedGB);
-    NSString *dir = [kSwapFixCapPrefsPath stringByDeletingLastPathComponent];
-    [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
-    [d writeToFile:kSwapFixCapPrefsPath atomically:YES];
+    SFWritePrefs(d);
 
     [tableView reloadData];
+
+    if (newGB < prevGB - 0.01) {
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"容量已調小"
+                                                                       message:@"縮小 Swap 容量已儲存，需要重新啟動手機（或 Userspace Reboot）後才會完全釋放舊的 swapfile。"
+                                                                preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:@"知道了" style:UIAlertActionStyleDefault handler:nil]];
+        [self presentViewController:alert animated:YES completion:nil];
+    }
 }
 
 @end

@@ -1,6 +1,6 @@
 Package: com.gavin.swapfix
 Name: SwapFix (iPhone X 16.7.16 arm64)
-Version: 0.6.4-arm64.1
+Version: 0.7.0-arm64.1
 Architecture: iphoneos-arm64e
 Section: Tweaks
 Depends: firmware (>= 16.0), preferenceloader
