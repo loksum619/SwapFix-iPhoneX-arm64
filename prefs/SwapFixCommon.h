@@ -2,7 +2,7 @@
 #import <glob.h>
 #import <sys/sysctl.h>
 
-static NSString *const kSwapFixPrefsPath = @"/var/mobile/Library/Preferences/com.gavin.swapfix.plist";
+static NSString *const kSwapFixPrefsPath = @"/var/mobile/Library/Preferences/com.loksum619.swapfix.plist";
 static NSString *const kSwapFixStatusPath = @"/var/mobile/Library/Preferences/swapfix.status.json";
 static NSString *const kSwapFixLogRelPath = @"/var/mobile/Library/Logs/swapfixd.log";
 

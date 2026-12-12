@@ -61,7 +61,7 @@ static volatile sig_atomic_t gRunning = 1;
 static BOOL gQuietLog = NO;
 static NSString *gJbroot = nil;
 static NSString *gPrefsPath = nil;
-static NSString *gDirectPrefsPath = @"/var/mobile/Library/Preferences/com.gavin.swapfix.plist";
+static NSString *gDirectPrefsPath = @"/var/mobile/Library/Preferences/com.loksum619.swapfix.plist";
 static NSString *gLogPath = nil;
 static NSString *gStatusPath = nil;
 
@@ -159,7 +159,7 @@ static void init_paths(void) {
         gJbroot = @"/var/jb";
     }
 
-    gPrefsPath = [gJbroot stringByAppendingString:@"/var/mobile/Library/Preferences/com.gavin.swapfix.plist"];
+    gPrefsPath = [gJbroot stringByAppendingString:@"/var/mobile/Library/Preferences/com.loksum619.swapfix.plist"];
     gLogPath = [gJbroot stringByAppendingString:@"/var/mobile/Library/Logs/swapfixd.log"];
     gStatusPath = [gJbroot stringByAppendingString:@"/var/mobile/Library/Preferences/swapfix.status.json"];
 }

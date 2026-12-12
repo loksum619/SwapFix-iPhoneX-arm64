@@ -27,4 +27,4 @@
 ## 安全說明
 
 - `swapfixd` 啟動時會先校驗 `hw.machine == iPhone10,6` 與 `kern.osversion == 20H392`，且所有變數皆先做讀前交叉驗證（`kread` 與 `sysctl` / 預設值比對），不符即安全中止、不寫入內核。
-- 設定會保存在 `/var/mobile/Library/Preferences/com.gavin.swapfix.plist`（RootHide 路徑自動對應），預設容量為 `2 GB`（可在「設定 → SwapFix」調整容量與要保護的 App）。
+- 設定會保存在 `/var/mobile/Library/Preferences/com.loksum619.swapfix.plist`（RootHide 路徑自動對應），預設容量為 `2 GB`（可在「設定 → SwapFix」調整容量與要保護的 App）。
